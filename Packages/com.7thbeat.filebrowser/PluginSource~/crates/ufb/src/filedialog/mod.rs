@@ -34,6 +34,26 @@ impl FileDialog {
 
     #[cfg(target_os = "macos")]
     pub fn new() -> Self {
+        static REGISTER: std::sync::Once = std::sync::Once::new();
+        REGISTER.call_once(|| {
+            use objc2_foundation::{ns_string, NSBundle, NSDictionary, NSNumber, NSString, NSUserDefaults};
+
+            let is_unity_editor = unsafe { NSBundle::mainBundle().bundleIdentifier() }
+                .is_some_and(|id| id.to_string().starts_with("com.unity3d.UnityEditor"));
+            let is_sandboxed = std::env::var_os("APP_SANDBOX_CONTAINER_ID").is_some();
+
+            if !is_unity_editor && !is_sandboxed {
+                let no = NSNumber::new_bool(false);
+                let dict = NSDictionary
+                    ::<NSString, objc2::runtime::AnyObject>
+                ::from_slices(
+                    &[ns_string!("NSUseRemoteSavePanel")],
+                    &[no.as_ref()]
+                );
+                unsafe { NSUserDefaults::standardUserDefaults().registerDefaults(&dict) }
+            }
+        });
+
         let mut dialog = Self::_new();
 
         let window = unsafe { crate::utils::macos::get_game_window() };

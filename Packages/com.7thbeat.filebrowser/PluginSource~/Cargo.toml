@@ -1,3 +1,5 @@
 [workspace]
 resolver = "3"
 members = ["crates/ufb", "crates/ufb-native"]
+[patch.crates-io]
+rfd = { path = "vendor/rfd" }
