@@ -1,0 +1,6 @@
+[package]
+name = "ufb-ffi"
+version.workspace = true
+edition.workspace =true
+
+[dependencies]
