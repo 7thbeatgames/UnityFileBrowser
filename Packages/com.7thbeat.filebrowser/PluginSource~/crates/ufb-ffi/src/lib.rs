@@ -153,6 +153,21 @@ pub extern "C" fn ufb_raw_string_array_free(handle: *mut c_void) {
     }
 }
 
+#[unsafe(no_mangle)]
+pub extern "C" fn ufb_reveal_path(path: RawStringIn) -> RESULT {
+    match unsafe { read_raw_path_input(&path) } {
+        Ok(Some(path)) => {
+            if ufb::reveal(&path) {
+                RESULT::OK
+            } else {
+                RESULT::CANCEL
+            }
+        }
+        Ok(None) => error(ufb::Error::InvalidValue),
+        Err(err) => error(err),
+    }
+}
+
 unsafe fn handle_multi_path_result(
     result: ufb::Result<Option<Vec<PathBuf>>>,
     out: *mut RawStringArray,

@@ -9,6 +9,9 @@ version = "0.1.0"
 [workspace.dependencies]
 opener = { version = "0.8.2", features = ["reveal"] }
 thiserror = "2.0.21"
+rfd = "0.18.0"
+windows = { version = "0.61.1", features = ["Win32_UI_WindowsAndMessaging"] }
+raw-window-handle = "0.6.2"
 
 objc2 = "0.6.5"
 objc2-foundation = "0.3.2"
