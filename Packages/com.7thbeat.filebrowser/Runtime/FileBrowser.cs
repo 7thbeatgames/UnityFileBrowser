@@ -11,7 +11,11 @@ namespace UnityFileDialog
         /// </summary>
         /// <param name="path">path to reveal</param>
         /// <returns></returns>
-        public static bool Reveal(string path) => NativeFunctions.opener_reveal(path);
+        public static bool Reveal(string path)
+        {
+            // NativeFunctions.opener_reveal(path)
+            return false;
+        }
 
         /// <summary>
         /// Wrapper for <see cref="FileDialog.PickFile" />
@@ -25,15 +29,15 @@ namespace UnityFileDialog
         public static string PickFile(string directory = null, string filterName = null,
             string[] filterExtensions = null, string title = null)
         {
-            using var dialog = new FileDialog();
+            using var dialog = new OpenDialog();
             if (!string.IsNullOrEmpty(directory))
-                dialog.SetDirectory(directory);
+                dialog.SetInitialDirectory(directory);
             if (!string.IsNullOrEmpty(filterName))
                 dialog.AddFilter(filterName, filterExtensions);
             if (!string.IsNullOrEmpty(title))
                 dialog.SetTitle(title);
 
-            return dialog.PickFile();
+            return dialog.Open();
         }
 
         /// <summary>
@@ -48,15 +52,15 @@ namespace UnityFileDialog
         public static string[] PickFiles(string directory = null, string filterName = null,
             string[] filterExtensions = null, string title = null)
         {
-            using var dialog = new FileDialog();
+            using var dialog = new OpenDialog();
             if (!string.IsNullOrEmpty(directory))
-                dialog.SetDirectory(directory);
+                dialog.SetInitialDirectory(directory);
             if (!string.IsNullOrEmpty(filterName))
                 dialog.AddFilter(filterName, filterExtensions);
             if (!string.IsNullOrEmpty(title))
                 dialog.SetTitle(title);
 
-            return dialog.PickFiles();
+            return dialog.OpenMulti();
         }
 
         /// <summary>
@@ -72,17 +76,18 @@ namespace UnityFileDialog
         public static string SaveFile(string directory = null, string filename = null, string filterName = null,
             string[] filterExtensions = null, string title = null)
         {
-            using var dialog = new FileDialog();
-            if (!string.IsNullOrEmpty(filename))
-                dialog.SetFileName(filename);
-            if (!string.IsNullOrEmpty(directory))
-                dialog.SetDirectory(directory);
-            if (!string.IsNullOrEmpty(filterName))
-                dialog.AddFilter(filterName, filterExtensions);
-            if (!string.IsNullOrEmpty(title))
-                dialog.SetTitle(title);
+            return null;
+            // using var dialog = new FileDialog();
+            // if (!string.IsNullOrEmpty(filename))
+            //     dialog.SetFileName(filename);
+            // if (!string.IsNullOrEmpty(directory))
+            //     dialog.SetDirectory(directory);
+            // if (!string.IsNullOrEmpty(filterName))
+            //     dialog.AddFilter(filterName, filterExtensions);
+            // if (!string.IsNullOrEmpty(title))
+            //     dialog.SetTitle(title);
 
-            return dialog.SaveFile();
+            // return dialog.SaveFile();
         }
 
         /// <summary>
@@ -97,15 +102,16 @@ namespace UnityFileDialog
         public static string PickFolder(string directory = null, string filterName = null,
             string[] filterExtensions = null, string title = null)
         {
-            using var dialog = new FileDialog();
+            using var dialog = new OpenDialog();
+            dialog.SetDirectoryMode(true);
             if (!string.IsNullOrEmpty(directory))
-                dialog.SetDirectory(directory);
+                dialog.SetInitialDirectory(directory);
             if (!string.IsNullOrEmpty(filterName))
                 dialog.AddFilter(filterName, filterExtensions);
             if (!string.IsNullOrEmpty(title))
                 dialog.SetTitle(title);
 
-            return dialog.PickFolder();
+            return dialog.Open();
         }
 
         /// <summary>
@@ -120,15 +126,16 @@ namespace UnityFileDialog
         public static string[] PickFolders(string directory = null, string filterName = null,
             string[] filterExtensions = null, string title = null)
         {
-            using var dialog = new FileDialog();
+            using var dialog = new OpenDialog();
+            dialog.SetDirectoryMode(true);
             if (!string.IsNullOrEmpty(directory))
-                dialog.SetDirectory(directory);
+                dialog.SetInitialDirectory(directory);
             if (!string.IsNullOrEmpty(filterName))
                 dialog.AddFilter(filterName, filterExtensions);
             if (!string.IsNullOrEmpty(title))
                 dialog.SetTitle(title);
 
-            return dialog.PickFiles();
+            return dialog.OpenMulti();
         }
     }
 }

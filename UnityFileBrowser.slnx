@@ -1,0 +1,4 @@
+﻿<Solution>
+  <Project Path="UnityFileDialog.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
+</Solution>
