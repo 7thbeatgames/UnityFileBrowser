@@ -28,6 +28,23 @@ pub struct RawString {
     pub handle: *mut c_void,
 }
 
+#[repr(C)]
+pub struct RawStringArray {
+    pub arr_ptr: *const RawString,
+    pub arr_len: u32,
+    pub handle: *mut c_void,
+}
+
+fn create_raw_string_array(value: impl IntoIterator<Item = String>) -> RawStringArray {
+    let value = value.into_iter().map(create_raw_string).collect::<Vec<_>>();
+
+    RawStringArray {
+        arr_ptr: value.as_ptr(),
+        arr_len: value.len() as _,
+        handle: Box::into_raw(Box::new(value)) as *mut c_void,
+    }
+}
+
 fn create_raw_string(value: String) -> RawString {
     RawString {
         str_ptr: value.as_ptr(),
@@ -58,6 +75,31 @@ fn error(error: ufb::Error) -> RESULT {
 pub extern "C" fn ufb_raw_string_free(handle: *mut c_void) {
     unsafe {
         drop(Box::from_raw(handle as *mut String));
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ufb_raw_string_array_free(handle: *mut c_void) {
+    unsafe {
+        drop(Box::from_raw(handle as *mut Vec<RawString>));
+    }
+}
+
+unsafe fn handle_multi_path_result(
+    result: ufb::Result<Option<Vec<PathBuf>>>,
+    out: *mut RawStringArray,
+) -> RESULT {
+    match result {
+        Ok(None) => RESULT::CANCEL,
+        Ok(Some(value)) => {
+            unsafe {
+                *out = create_raw_string_array(
+                    value.into_iter().map(|x| x.to_string_lossy().into_owned()),
+                )
+            }
+            RESULT::OK
+        }
+        Err(err) => error(err),
     }
 }
 
@@ -185,6 +227,15 @@ pub extern "C" fn ufb_save_options_free(ptr: *mut SaveOptions) {
 pub extern "C" fn ufb_platform_open(options: *const OpenOptions, out: *mut RawString) -> RESULT {
     let options = unsafe { &*options };
     PLATFORM.with(|p| unsafe { handle_path_result(p.open(options), out) })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ufb_platform_open_multi(
+    options: *const OpenOptions,
+    out: *mut RawStringArray,
+) -> RESULT {
+    let options = unsafe { &*options };
+    PLATFORM.with(|p| unsafe { handle_multi_path_result(p.open_multi(options), out) })
 }
 
 #[unsafe(no_mangle)]
