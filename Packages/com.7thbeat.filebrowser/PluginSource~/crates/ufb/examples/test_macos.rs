@@ -37,7 +37,7 @@ impl ButtonActionTarget {
 
     fn pick(&self) {
         let platform = ufb::create_platform();
-        let result = platform.open(ufb::OpenFile::default());
+        let result = platform.open(ufb::OpenOptions::default());
         _ = dbg!(result);
     }
 }

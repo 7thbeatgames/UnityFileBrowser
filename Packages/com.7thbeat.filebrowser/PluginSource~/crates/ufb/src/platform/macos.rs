@@ -20,7 +20,7 @@ fn configure_save_panel(panel: &NSSavePanel, open: &super::CommonOptions) {
 }
 
 fn run_open_panel<C>(
-    open: super::OpenFile,
+    open: &super::OpenOptions,
     configure: C,
 ) -> crate::Result<Option<Retained<NSOpenPanel>>>
 where
@@ -34,8 +34,9 @@ where
     configure_save_panel(
         &panel,
         &super::CommonOptions {
-            title: open.title,
-            initial_path: open.initial_path,
+            title: &open.title,
+            initial_path: &open.initial_path,
+            filters: &open.filters,
         },
     );
     if let Some(title) = &open.filename {
@@ -62,14 +63,14 @@ where
 }
 
 impl Platform for MacosPlatformImpl {
-    fn open(&self, open: super::OpenFile) -> crate::Result<Option<PathBuf>> {
+    fn open(&self, open: &super::OpenOptions) -> crate::Result<Option<PathBuf>> {
         let Some(panel) = run_open_panel(open, |_| {})? else {
             return Ok(None);
         };
         Ok(panel.URL().and_then(|x| x.to_file_path()))
     }
 
-    fn open_multi(&self, open: super::OpenFile) -> crate::Result<Option<Vec<PathBuf>>> {
+    fn open_multi(&self, open: &super::OpenOptions) -> crate::Result<Option<Vec<PathBuf>>> {
         let Some(panel) = run_open_panel(open, |opener| {
             opener.setAllowsMultipleSelection(true);
         })?
@@ -85,7 +86,7 @@ impl Platform for MacosPlatformImpl {
         ))
     }
 
-    fn save(&self, save: super::SaveFile) -> crate::Result<Option<PathBuf>> {
+    fn save(&self, save: &super::SaveOptions) -> crate::Result<Option<PathBuf>> {
         let mtm = MainThreadMarker::new().ok_or(crate::Error::NotInMainThread)?;
         let app = NSApplication::sharedApplication(mtm);
 
@@ -94,8 +95,9 @@ impl Platform for MacosPlatformImpl {
         configure_save_panel(
             &panel,
             &super::CommonOptions {
-                title: save.title,
-                initial_path: save.initial_path,
+                title: &save.title,
+                initial_path: &save.initial_path,
+                filters: &save.filters,
             },
         );
 
