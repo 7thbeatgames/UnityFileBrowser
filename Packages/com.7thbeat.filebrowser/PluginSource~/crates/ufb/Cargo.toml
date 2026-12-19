@@ -3,10 +3,6 @@ name = "ufb"
 version.workspace = true
 edition.workspace = true
 
-[lib]
-name = "ufb"
-crate-type = ["rlib", "cdylib"]
-
 [dependencies]
 opener.workspace = true
 thiserror.workspace = true

@@ -3,5 +3,10 @@ name = "ufb-ffi"
 version.workspace = true
 edition.workspace =true
 
+[lib]
+name = "ufb"
+crate-type = ["cdylib"]
+doc = false
+
 [dependencies]
 ufb.workspace = true
