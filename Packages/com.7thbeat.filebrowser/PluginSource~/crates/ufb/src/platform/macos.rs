@@ -11,6 +11,7 @@ use crate::platform::Platform;
 pub struct MacosPlatformImpl;
 
 fn configure_save_panel(panel: &NSSavePanel, open: &super::CommonOptions) {
+    panel.setCanCreateDirectories(open.can_create_directories);
     if let Some(title) = &open.title {
         panel.setTitle(Some(&NSString::from_str(title)));
     }
@@ -37,11 +38,14 @@ where
             title: &open.title,
             initial_path: &open.initial_path,
             filters: &open.filters,
+            can_create_directories: open.can_create_directories,
         },
     );
     if let Some(title) = &open.filename {
         panel.setNameFieldStringValue(&NSString::from_str(title));
     }
+    panel.setCanChooseFiles(!open.directory);
+    panel.setCanChooseDirectories(open.directory);
 
     let handler = RcBlock::new({
         let app = app.clone();
@@ -98,6 +102,7 @@ impl Platform for MacosPlatformImpl {
                 title: &save.title,
                 initial_path: &save.initial_path,
                 filters: &save.filters,
+                can_create_directories: save.can_create_directories,
             },
         );
 

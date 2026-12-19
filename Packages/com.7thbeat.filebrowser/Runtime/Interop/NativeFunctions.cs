@@ -7,70 +7,52 @@ namespace Interop
     {
         private const string Lib = "ufb";
 
-        [DllImport(Lib)]
-        public static extern bool opener_reveal(string path);
+        // ---- COMMON ----
+        [DllImport(Lib)] public static unsafe extern bool ufb_take_last_error(RawString* outStr);
+        [DllImport(Lib)] public static unsafe extern void ufb_raw_string_free(void* handle);
 
-        [DllImport(Lib)]
-        public static extern IntPtr file_dialog_create();
+        // ----- SAVE -----
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_platform_save(void* options, RawString* outStr);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_create(void** out_handle);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_can_create_directories(void* handle, bool enable);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_initial_directory(void* handle, byte[] value_ptr, uint value_len);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_title(void* handle, byte[] value_ptr, uint value_len);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_filename(void* handle, IntPtr value_ptr, uint value_len);
 
-        [DllImport(Lib)]
-        public static extern void file_dialog_set_directory(IntPtr dialog, string directory);
+        [DllImport(Lib)] public static unsafe extern void ufb_save_options_free(void* handle);
 
-        [DllImport(Lib)]
-        public static extern void file_dialog_set_file_name(IntPtr dialog, string filename);
-
-        [DllImport(Lib)]
-        public static extern void file_dialog_add_filter(IntPtr dialog, string name, string[] extensions,
-            int extensionsCount);
-
-        [DllImport(Lib)]
-        public static extern void file_dialog_destroy(IntPtr dialog);
-
-        [DllImport(Lib)]
-        public static extern IntPtr file_dialog_pick_file(IntPtr dialog);
-
-        [DllImport(Lib)]
-        public static extern IntPtr file_dialog_pick_files(IntPtr dialog);
-
-        [DllImport(Lib)]
-        public static extern IntPtr file_dialog_pick_folder(IntPtr dialog);
-
-        [DllImport(Lib)]
-        public static extern IntPtr file_dialog_pick_folders(IntPtr dialog);
-
-        [DllImport(Lib)]
-        public static extern IntPtr file_dialog_save_file(IntPtr dialog);
-
-        [DllImport(Lib)]
-        public static extern void file_dialog_set_can_create_directories(IntPtr dialog, bool canCreate);
-
-        [DllImport(Lib)]
-        public static extern void file_dialog_set_title(IntPtr dialog, string title);
-
-        [DllImport(Lib)]
-        public static extern void cstring_free(IntPtr str);
-
-        [DllImport(Lib)]
-        public static extern void cstring_buffer_free(IntPtr ptr);
-
-        public static string GetStringAndFree(IntPtr stringPtr)
+        // ----- SAVE -----
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_platform_open(void* options, RawString* outStr);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_create(void** out_handle);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_directory_mode(void* handle, bool enable);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_can_create_directories(void* handle, bool enable);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_initial_directory(void* handle, byte[] value_ptr, uint value_len);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_title(void* handle, byte[] value_ptr, uint value_len);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_filename(void* handle, IntPtr value_ptr, uint value_len);
+        [DllImport(Lib)] public static unsafe extern void ufb_open_options_free(void* handle);
+        
+        public static unsafe Exception TakeLastError()
         {
-            if (stringPtr == IntPtr.Zero) return null;
-
-            var result = Marshal.PtrToStringUTF8(stringPtr);
-            cstring_free(stringPtr);
-
-            return result;
+            RawString outStr;
+            if (!ufb_take_last_error(&outStr)) return new ApplicationException("error info not provided");
+            var value = outStr.GetValue();
+            outStr.Free();
+            return new ApplicationException(value);
         }
 
-        public static string[] GetCStringBufferAndFree(IntPtr ptr)
+        public static bool HandleResult(sbyte value)
         {
-            if (ptr == IntPtr.Zero) return null;
-            var buf = Marshal.PtrToStructure<CStringBuffer>(ptr);
-            var result = buf.GetValue();
-            cstring_buffer_free(ptr);
-
-            return result;
+            switch (value)
+            {
+                case 0:
+                    return false;
+                case 1:
+                    return true;
+                case -1:
+                    throw TakeLastError();
+                default:
+                    throw new ApplicationException("unknown native result");
+            }
         }
     }
 }

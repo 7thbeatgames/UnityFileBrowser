@@ -9,6 +9,7 @@ pub(crate) struct CommonOptions<'a> {
     pub title: &'a Option<String>,
     pub initial_path: &'a Option<PathBuf>,
     pub filters: &'a Option<Vec<Filter>>,
+    pub can_create_directories: bool,
 }
 
 #[derive(Debug)]
@@ -23,6 +24,8 @@ pub struct OpenOptions {
     pub filename: Option<String>,
     pub initial_path: Option<PathBuf>,
     pub filters: Option<Vec<Filter>>,
+    pub directory: bool,
+    pub can_create_directories: bool,
 }
 
 #[derive(Debug, Default)]
@@ -31,6 +34,7 @@ pub struct SaveOptions {
     pub filename: Option<String>,
     pub initial_path: Option<PathBuf>,
     pub filters: Option<Vec<Filter>>,
+    pub can_create_directories: bool,
 }
 
 pub fn create() -> impl Platform {

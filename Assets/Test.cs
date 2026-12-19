@@ -14,48 +14,52 @@ public class Test : MonoBehaviour
 
     public void PickFile()
     {
-        using var dialog = new FileDialog();
-        dialog.SetDirectory(Application.dataPath);
+        using var dialog = new OpenDialog();
+        dialog.SetInitialDirectory(Application.dataPath);
         dialog.AddFilter("얼끼얏호우", new[] { "dll" });
-        var path = dialog.PickFile();
+        var path = dialog.Open();
         pickedFileText.text = $"Picked file: {path ?? "NONE"}";
     }
 
     public void PickMultipleFiles()
     {
-        using var dialog = new FileDialog();
-        dialog.SetDirectory(Application.dataPath);
-        var paths = dialog.PickFiles();
+        using var dialog = new OpenDialog();
+        dialog.SetInitialDirectory(Application.dataPath);
+        var paths = dialog.OpenMulti();
         var display = paths == null ? "NONE" : string.Join(", ", paths);
         pickedFileText.text = $"Picked files: {display}";
     }
 
     public void PickFolder()
     {
-        using var dialog = new FileDialog();
-        dialog.SetDirectory(Application.dataPath);
-        var path = dialog.PickFolder();
+        using var dialog = new OpenDialog();
+        dialog.SetTitle("야호?");
+        dialog.SetInitialDirectory(Application.dataPath);
+        dialog.SetCanCreateDirectories(true);
+        dialog.SetDirectoryMode(true);
+        var path = dialog.Open();
         pickedFileText.text = $"Picked folder: {path ?? "NONE"}";
     }
 
     public void PickMultipleFolders()
     {
-        using var dialog = new FileDialog();
-        dialog.SetDirectory(Application.dataPath);
+        using var dialog = new OpenDialog();
+        dialog.SetInitialDirectory(Application.dataPath);
+        dialog.SetDirectoryMode(true);
         dialog.SetCanCreateDirectories(false);
-        var paths = dialog.PickFolders();
+        var paths = dialog.OpenMulti();
         var display = paths == null ? "NONE" : string.Join(", ", paths);
         pickedFileText.text = $"Picked folders: {display}";
     }
 
     public void SaveFile()
     {
-        using var dialog = new FileDialog();
-        dialog.SetDirectory(Application.dataPath);
+        using var dialog = new SaveDialog();
+        dialog.SetInitialDirectory(Application.dataPath);
         dialog.AddFilter("Text File", new[] { "txt" });
         dialog.SetFileName("sans.txt");
         dialog.SetTitle("Wow let's save the file!!");
-        var path = dialog.SaveFile();
+        var path = dialog.Save();
         pickedFileText.text = $"Saved file: {path ?? "NONE"}";
     }
 }

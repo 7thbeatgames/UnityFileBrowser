@@ -8,4 +8,6 @@ pub enum Error {
     MainWindowNotFound,
     #[error("invalid resopnse")]
     InvalidResponse,
+    #[error("invalid value")]
+    InvalidValue,
 }
