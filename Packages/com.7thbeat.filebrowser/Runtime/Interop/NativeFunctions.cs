@@ -10,6 +10,7 @@ namespace Interop
         // ---- COMMON ----
         [DllImport(Lib)] public static unsafe extern bool ufb_take_last_error(RawString* outStr);
         [DllImport(Lib)] public static unsafe extern void ufb_raw_string_free(void* handle);
+        [DllImport(Lib)] public static unsafe extern void ufb_raw_string_array_free(void* handle);
 
         // ----- SAVE -----
         [DllImport(Lib)] public static unsafe extern sbyte ufb_platform_save(void* options, RawString* outStr);
@@ -23,6 +24,7 @@ namespace Interop
 
         // ----- SAVE -----
         [DllImport(Lib)] public static unsafe extern sbyte ufb_platform_open(void* options, RawString* outStr);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_platform_open_multi(void* options, RawStringArray* outStr);
         [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_create(void** out_handle);
         [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_directory_mode(void* handle, bool enable);
         [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_can_create_directories(void* handle, bool enable);

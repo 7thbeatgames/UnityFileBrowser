@@ -77,8 +77,8 @@ namespace UnityFileDialog
             RawString outStr;
             if (!NativeFunctions.HandleResult(NativeFunctions.ufb_platform_open(_ptr, &outStr))) return null;
             
-            var value = outStr.GetValue();
-            
+            var value = outStr.GetValue();            
+            outStr.Free();
 
             return value;
         }
@@ -87,9 +87,16 @@ namespace UnityFileDialog
         /// Opens a file picker dialog which allows multiple selection
         /// </summary>
         /// <returns>path array of picked files, null if selection is canceled</returns>
-        public string[] OpenMulti()
+        public unsafe string[] OpenMulti()
         {
-            return null;
+            RawStringArray outArr;
+            if (!NativeFunctions.HandleResult(NativeFunctions.ufb_platform_open_multi(_ptr, &outArr))) return null;
+
+            var value = outArr.GetValue();
+            outArr.FreeAllContents();
+            outArr.Free();
+
+            return value;
         }
 
         /// <summary>
