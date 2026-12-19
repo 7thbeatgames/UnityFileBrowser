@@ -15,7 +15,7 @@ pub(crate) struct CommonOptions<'a> {
 #[derive(Debug)]
 pub struct Filter {
     pub name: String,
-    pub ext: String,
+    pub ext: Vec<String>,
 }
 
 #[derive(Debug, Default)]

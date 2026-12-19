@@ -16,7 +16,8 @@ public class Test : MonoBehaviour
     {
         using var dialog = new OpenDialog();
         dialog.SetInitialDirectory(Application.dataPath);
-        dialog.AddFilter("얼끼얏호우", new[] { "dll" });
+        dialog.SetFilters(new Filter { Name = "ADOFAI Level", Extensions = new[] { "adofai" } });
+
         var path = dialog.Open();
         pickedFileText.text = $"Picked file: {path ?? "NONE"}";
     }
@@ -56,7 +57,7 @@ public class Test : MonoBehaviour
     {
         using var dialog = new SaveDialog();
         dialog.SetInitialDirectory(Application.dataPath);
-        dialog.AddFilter("Text File", new[] { "txt" });
+        dialog.SetFilters(new Filter { Name = "Text File", Extensions = new[] { "txt" } });
         dialog.SetFileName("sans.txt");
         dialog.SetTitle("Wow let's save the file!!");
         var path = dialog.Save();

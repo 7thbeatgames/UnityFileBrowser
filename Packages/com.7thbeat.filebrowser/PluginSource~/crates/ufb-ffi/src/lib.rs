@@ -5,7 +5,7 @@ use std::{
     str::FromStr,
 };
 
-use ufb::{OpenOptions, Platform, SaveOptions};
+use ufb::{Filter, OpenOptions, Platform, SaveOptions};
 
 thread_local! {
     static PLATFORM: LazyCell<Box<dyn Platform>> = LazyCell::new(|| Box::new(ufb::create_platform()));
@@ -19,6 +19,20 @@ pub enum RESULT {
     CANCEL = 0,
     OK = 1,
     ERR = -1,
+}
+
+#[repr(C)]
+#[derive(Debug)]
+pub struct RawFilterIn {
+    pub name: RawStringIn,
+    pub extensions: RawStringIn,
+}
+
+#[repr(C)]
+#[derive(Debug)]
+pub struct RawStringIn {
+    pub len: u32,
+    pub ptr: *const u8,
 }
 
 #[repr(C)]
@@ -51,6 +65,60 @@ fn create_raw_string(value: String) -> RawString {
         str_len: value.len() as _,
         handle: Box::into_raw(Box::new(value)) as *mut c_void,
     }
+}
+
+unsafe fn read_raw_string_input(value: &RawStringIn) -> ufb::Result<Option<String>> {
+    if value.ptr.is_null() {
+        return Ok(None);
+    }
+
+    let slice = unsafe { std::slice::from_raw_parts(value.ptr, value.len as _) };
+    let value = match str::from_utf8(slice) {
+        Ok(value) => value,
+        Err(_) => return Err(ufb::Error::InvalidValue),
+    };
+
+    Ok(Some(value.to_string()))
+}
+
+unsafe fn read_raw_path_input(value: &RawStringIn) -> ufb::Result<Option<PathBuf>> {
+    let result = unsafe { read_raw_string_input(value)? };
+
+    result
+        .map(|x| PathBuf::from_str(&x).map_err(|_| ufb::Error::InvalidValue))
+        .transpose()
+}
+
+unsafe fn read_raw_filter(filter: &RawFilterIn) -> ufb::Result<Filter> {
+    unsafe {
+        let name = read_raw_string_input(&filter.name)?.ok_or(ufb::Error::InvalidValue)?;
+        let extensions =
+            read_raw_string_input(&filter.extensions)?.ok_or(ufb::Error::InvalidValue)?;
+        let ext = extensions
+            .split("\x00")
+            .map(|x| x.to_string())
+            .collect::<Vec<_>>();
+
+        Ok(Filter { name, ext })
+    }
+}
+
+unsafe fn read_raw_filters(
+    filters_ptr: *const RawFilterIn,
+    filters_len: u32,
+) -> ufb::Result<Option<Vec<Filter>>> {
+    if filters_ptr.is_null() {
+        return Ok(None);
+    }
+
+    let slice = unsafe { std::slice::from_raw_parts(filters_ptr, filters_len as usize) };
+
+    Ok(Some(
+        slice
+            .iter()
+            .map(|x| unsafe { read_raw_filter(x) })
+            .collect::<ufb::Result<_>>()?,
+    ))
 }
 
 #[unsafe(no_mangle)]
@@ -132,6 +200,23 @@ pub extern "C" fn ufb_save_options_create(out_handle: *mut *mut SaveOptions) -> 
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn ufb_save_options_set_filters(
+    ptr: *mut SaveOptions,
+    filters_ptr: *const RawFilterIn,
+    filters_len: u32,
+) -> RESULT {
+    let options = unsafe { &mut *ptr };
+
+    match unsafe { read_raw_filters(filters_ptr, filters_len) } {
+        Ok(value) => {
+            options.filters = value;
+            RESULT::OK
+        }
+        Err(err) => error(err),
+    }
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn ufb_save_options_set_can_create_directories(
     ptr: *mut SaveOptions,
     enable: bool,
@@ -144,74 +229,46 @@ pub extern "C" fn ufb_save_options_set_can_create_directories(
 #[unsafe(no_mangle)]
 pub extern "C" fn ufb_save_options_set_initial_directory(
     ptr: *mut SaveOptions,
-    value_ptr: *const u8,
-    value_len: u32,
+    value: RawStringIn,
 ) -> RESULT {
-    let value = unsafe { &mut *ptr };
+    let options = unsafe { &mut *ptr };
 
-    if value_ptr.is_null() {
-        value.initial_path = None;
-        return RESULT::OK;
+    match unsafe { read_raw_path_input(&value) } {
+        Ok(value) => {
+            options.initial_path = value;
+            RESULT::OK
+        }
+        Err(err) => error(err),
     }
-
-    let slice = unsafe { std::slice::from_raw_parts(value_ptr, value_len as _) };
-    let filename = match str::from_utf8(slice) {
-        Ok(value) => value,
-        Err(_) => return error(ufb::Error::InvalidValue),
-    };
-    let path = match PathBuf::from_str(filename) {
-        Ok(value) => value,
-        Err(_) => return error(ufb::Error::InvalidValue),
-    };
-
-    value.initial_path = Some(path);
-    RESULT::OK
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn ufb_save_options_set_filename(
     ptr: *mut SaveOptions,
-    value_ptr: *const u8,
-    value_len: u32,
+    value: RawStringIn,
 ) -> RESULT {
-    let value = unsafe { &mut *ptr };
+    let options = unsafe { &mut *ptr };
 
-    if value_ptr.is_null() {
-        value.filename = None;
-        return RESULT::OK;
+    match unsafe { read_raw_string_input(&value) } {
+        Ok(value) => {
+            options.filename = value;
+            RESULT::OK
+        }
+        Err(err) => error(err),
     }
-
-    let slice = unsafe { std::slice::from_raw_parts(value_ptr, value_len as _) };
-    let filename = match str::from_utf8(slice) {
-        Ok(value) => value,
-        Err(_) => return error(ufb::Error::InvalidValue),
-    };
-
-    value.filename = Some(filename.to_string());
-    RESULT::OK
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn ufb_save_options_set_title(
-    ptr: *mut SaveOptions,
-    value_ptr: *const u8,
-    value_len: u32,
-) -> RESULT {
-    let value = unsafe { &mut *ptr };
+pub extern "C" fn ufb_save_options_set_title(ptr: *mut SaveOptions, value: RawStringIn) -> RESULT {
+    let options = unsafe { &mut *ptr };
 
-    if value_ptr.is_null() {
-        value.title = None;
-        return RESULT::OK;
+    match unsafe { read_raw_string_input(&value) } {
+        Ok(value) => {
+            options.title = value;
+            RESULT::OK
+        }
+        Err(err) => error(err),
     }
-
-    let slice = unsafe { std::slice::from_raw_parts(value_ptr, value_len as _) };
-    let title = match str::from_utf8(slice) {
-        Ok(value) => value,
-        Err(_) => return error(ufb::Error::InvalidValue),
-    };
-
-    value.title = Some(title.to_string());
-    RESULT::OK
 }
 
 #[unsafe(no_mangle)]
@@ -248,6 +305,23 @@ pub extern "C" fn ufb_open_options_create(out_handle: *mut *mut OpenOptions) -> 
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn ufb_open_options_set_filters(
+    ptr: *mut OpenOptions,
+    filters_ptr: *const RawFilterIn,
+    filters_len: u32,
+) -> RESULT {
+    let options = unsafe { &mut *ptr };
+
+    match unsafe { read_raw_filters(filters_ptr, filters_len) } {
+        Ok(value) => {
+            options.filters = value;
+            RESULT::OK
+        }
+        Err(err) => error(err),
+    }
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn ufb_open_options_set_directory_mode(
     ptr: *mut OpenOptions,
     enable: bool,
@@ -270,74 +344,46 @@ pub extern "C" fn ufb_open_options_set_can_create_directories(
 #[unsafe(no_mangle)]
 pub extern "C" fn ufb_open_options_set_initial_directory(
     ptr: *mut OpenOptions,
-    value_ptr: *const u8,
-    value_len: u32,
+    value: RawStringIn,
 ) -> RESULT {
-    let value = unsafe { &mut *ptr };
+    let options = unsafe { &mut *ptr };
 
-    if value_ptr.is_null() {
-        value.initial_path = None;
-        return RESULT::OK;
+    match unsafe { read_raw_path_input(&value) } {
+        Ok(value) => {
+            options.initial_path = value;
+            RESULT::OK
+        }
+        Err(err) => error(err),
     }
-
-    let slice = unsafe { std::slice::from_raw_parts(value_ptr, value_len as _) };
-    let filename = match str::from_utf8(slice) {
-        Ok(value) => value,
-        Err(_) => return error(ufb::Error::InvalidValue),
-    };
-    let path = match PathBuf::from_str(filename) {
-        Ok(value) => value,
-        Err(_) => return error(ufb::Error::InvalidValue),
-    };
-
-    value.initial_path = Some(path);
-    RESULT::OK
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn ufb_open_options_set_filename(
     ptr: *mut OpenOptions,
-    value_ptr: *const u8,
-    value_len: u32,
+    value: RawStringIn,
 ) -> RESULT {
-    let value = unsafe { &mut *ptr };
+    let options = unsafe { &mut *ptr };
 
-    if value_ptr.is_null() {
-        value.filename = None;
-        return RESULT::OK;
+    match unsafe { read_raw_string_input(&value) } {
+        Ok(value) => {
+            options.filename = value;
+            RESULT::OK
+        }
+        Err(err) => error(err),
     }
-
-    let slice = unsafe { std::slice::from_raw_parts(value_ptr, value_len as _) };
-    let filename = match str::from_utf8(slice) {
-        Ok(value) => value,
-        Err(_) => return error(ufb::Error::InvalidValue),
-    };
-
-    value.filename = Some(filename.to_string());
-    RESULT::OK
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn ufb_open_options_set_title(
-    ptr: *mut OpenOptions,
-    value_ptr: *const u8,
-    value_len: u32,
-) -> RESULT {
-    let value = unsafe { &mut *ptr };
+pub extern "C" fn ufb_open_options_set_title(ptr: *mut OpenOptions, value: RawStringIn) -> RESULT {
+    let options = unsafe { &mut *ptr };
 
-    if value_ptr.is_null() {
-        value.title = None;
-        return RESULT::OK;
+    match unsafe { read_raw_string_input(&value) } {
+        Ok(value) => {
+            options.title = value;
+            RESULT::OK
+        }
+        Err(err) => error(err),
     }
-
-    let slice = unsafe { std::slice::from_raw_parts(value_ptr, value_len as _) };
-    let title = match str::from_utf8(slice) {
-        Ok(value) => value,
-        Err(_) => return error(ufb::Error::InvalidValue),
-    };
-
-    value.title = Some(title.to_string());
-    RESULT::OK
 }
 
 #[unsafe(no_mangle)]

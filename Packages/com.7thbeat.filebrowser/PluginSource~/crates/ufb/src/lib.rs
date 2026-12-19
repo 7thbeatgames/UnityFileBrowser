@@ -1,5 +1,5 @@
 mod platform;
-pub use platform::{OpenOptions, Platform, SaveOptions, create as create_platform};
+pub use platform::{Filter, OpenOptions, Platform, SaveOptions, create as create_platform};
 
 mod opener;
 pub use opener::reveal;
