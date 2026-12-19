@@ -11,6 +11,7 @@ namespace UnityFileDialog.Interop
         [DllImport(Lib)] public static unsafe extern bool ufb_take_last_error(RawString* outStr);
         [DllImport(Lib)] public static unsafe extern void ufb_raw_string_free(void* handle);
         [DllImport(Lib)] public static unsafe extern void ufb_raw_string_array_free(void* handle);
+        [DllImport(Lib)] public static extern sbyte ufb_reveal_path(RawStringIn str);
 
         // ----- SAVE -----
         [DllImport(Lib)] public static unsafe extern sbyte ufb_platform_save(void* options, RawString* outStr);
@@ -34,7 +35,7 @@ namespace UnityFileDialog.Interop
         [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_filename(void* handle, RawStringIn str);
         [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_filters(void* handle, RawFilterIn[] filters, uint filterCount);
         [DllImport(Lib)] public static unsafe extern void ufb_open_options_free(void* handle);
-        
+
         public static unsafe Exception TakeLastError()
         {
             RawString outStr;

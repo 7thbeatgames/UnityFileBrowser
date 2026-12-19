@@ -1,4 +1,5 @@
 using JetBrains.Annotations;
+using UnityFileDialog.Interop;
 
 namespace UnityFileDialog
 {
@@ -9,11 +10,7 @@ namespace UnityFileDialog
         /// </summary>
         /// <param name="path">path to reveal</param>
         /// <returns></returns>
-        public static bool Reveal(string path)
-        {
-            // NativeFunctions.opener_reveal(path)
-            return false;
-        }
+        public static bool Reveal(string path) => NativeFunctions.HandleResult(NativeFunctions.ufb_reveal_path(new RawStringIn(path)));
 
         /// <summary>
         /// Wrapper for <see cref="FileDialog.PickFile" />
