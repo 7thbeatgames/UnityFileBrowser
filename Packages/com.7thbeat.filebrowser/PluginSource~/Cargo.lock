@@ -1234,7 +1234,7 @@ dependencies = [
 
 [[package]]
 name = "ufb"
-version = "0.1.0"
+version = "2.0.0"
 dependencies = [
  "block2",
  "objc2",
@@ -1250,7 +1250,7 @@ dependencies = [
 
 [[package]]
 name = "ufb-ffi"
-version = "0.1.0"
+version = "2.0.0"
 dependencies = [
  "ufb",
 ]
