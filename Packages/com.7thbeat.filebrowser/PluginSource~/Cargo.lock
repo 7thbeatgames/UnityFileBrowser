@@ -1062,6 +1062,9 @@ dependencies = [
 [[package]]
 name = "ufb-ffi"
 version = "0.1.0"
+dependencies = [
+ "ufb",
+]
 
 [[package]]
 name = "unicode-ident"

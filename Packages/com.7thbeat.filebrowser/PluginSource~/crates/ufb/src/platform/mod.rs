@@ -5,23 +5,32 @@ use std::{fmt::Debug, path::PathBuf};
 #[cfg_attr(target_os = "linux", path = "linux.rs")]
 mod platform_impl;
 
-pub(crate) struct CommonOptions {
-    pub title: Option<String>,
-    pub initial_path: Option<PathBuf>,
+pub(crate) struct CommonOptions<'a> {
+    pub title: &'a Option<String>,
+    pub initial_path: &'a Option<PathBuf>,
+    pub filters: &'a Option<Vec<Filter>>,
+}
+
+#[derive(Debug)]
+pub struct Filter {
+    pub name: String,
+    pub ext: String,
 }
 
 #[derive(Debug, Default)]
-pub struct OpenFile {
+pub struct OpenOptions {
     pub title: Option<String>,
     pub filename: Option<String>,
     pub initial_path: Option<PathBuf>,
+    pub filters: Option<Vec<Filter>>,
 }
 
 #[derive(Debug, Default)]
-pub struct SaveFile {
+pub struct SaveOptions {
     pub title: Option<String>,
     pub filename: Option<String>,
     pub initial_path: Option<PathBuf>,
+    pub filters: Option<Vec<Filter>>,
 }
 
 pub fn create() -> impl Platform {
@@ -29,8 +38,8 @@ pub fn create() -> impl Platform {
 }
 
 pub trait Platform: Debug {
-    fn open(&self, open: OpenFile) -> crate::Result<Option<PathBuf>>;
-    fn open_multi(&self, open: OpenFile) -> crate::Result<Option<Vec<PathBuf>>>;
+    fn open(&self, open: &OpenOptions) -> crate::Result<Option<PathBuf>>;
+    fn open_multi(&self, open: &OpenOptions) -> crate::Result<Option<Vec<PathBuf>>>;
 
-    fn save(&self, save: SaveFile) -> crate::Result<Option<PathBuf>>;
+    fn save(&self, save: &SaveOptions) -> crate::Result<Option<PathBuf>>;
 }
