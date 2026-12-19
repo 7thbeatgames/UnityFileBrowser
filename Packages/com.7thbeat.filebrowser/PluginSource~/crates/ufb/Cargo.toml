@@ -6,6 +6,8 @@ edition.workspace = true
 [dependencies]
 opener.workspace = true
 thiserror.workspace = true
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
 rfd.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
