@@ -1,22 +1,37 @@
-use std::path::PathBuf;
+use std::{ops::Deref, path::PathBuf};
 
 use block2::RcBlock;
-use objc2::{MainThreadMarker, MainThreadOnly, rc::Retained};
+use objc2::{MainThreadMarker, MainThreadOnly, msg_send, rc::Retained};
 use objc2_app_kit::{NSApplication, NSOpenPanel, NSSavePanel};
-use objc2_foundation::{NSString, NSURL};
+use objc2_foundation::{NSArray, NSString, NSURL};
+use objc2_uniform_type_identifiers::UTType;
 
 use crate::platform::Platform;
 
 #[derive(Debug)]
 pub struct MacosPlatformImpl;
 
-fn configure_save_panel(panel: &NSSavePanel, open: &super::CommonOptions) {
-    panel.setCanCreateDirectories(open.can_create_directories);
-    if let Some(title) = &open.title {
+fn configure_save_panel(panel: &NSSavePanel, opt: &super::CommonOptions) {
+    panel.setCanCreateDirectories(opt.can_create_directories);
+    if let Some(title) = opt.title {
         panel.setTitle(Some(&NSString::from_str(title)));
     }
-    if let Some(path) = &open.initial_path {
+    if let Some(path) = opt.initial_path {
         panel.setDirectoryURL(NSURL::from_file_path(path).as_deref());
+    }
+    if let Some(filters) = opt.filters {
+        let types = filters
+            .iter()
+            .flat_map(|x| {
+                x.ext
+                    .iter()
+                    .filter_map(|ext| UTType::typeWithFilenameExtension(&NSString::from_str(ext)))
+            })
+            .collect::<Vec<_>>();
+        let types = NSArray::from_retained_slice(&types);
+        unsafe {
+            let _: () = msg_send![panel, setAllowedContentTypes: types.deref()];
+        }
     }
 }
 

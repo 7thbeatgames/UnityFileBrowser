@@ -8,7 +8,7 @@ use objc2_app_kit::{
     NSWindowStyleMask,
 };
 use objc2_foundation::{NSObject, NSObjectProtocol, NSPoint, NSRect, NSSize, NSString};
-use ufb::Platform;
+use ufb::{Filter, Platform};
 
 #[derive(Clone)]
 struct Ivars {}
@@ -37,7 +37,13 @@ impl ButtonActionTarget {
 
     fn pick(&self) {
         let platform = ufb::create_platform();
-        let result = platform.open(&ufb::OpenOptions::default());
+        let result = platform.open(&ufb::OpenOptions {
+            filters: Some(vec![Filter {
+                ext: vec!["adofai".to_string()],
+                name: "ADOFAI".to_string(),
+            }]),
+            ..Default::default()
+        });
         _ = dbg!(result);
     }
 }

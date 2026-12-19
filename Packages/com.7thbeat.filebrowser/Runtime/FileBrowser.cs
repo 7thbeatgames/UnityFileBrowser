@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using Interop;
 using JetBrains.Annotations;
 
 namespace UnityFileDialog
@@ -33,7 +31,7 @@ namespace UnityFileDialog
             if (!string.IsNullOrEmpty(directory))
                 dialog.SetInitialDirectory(directory);
             if (!string.IsNullOrEmpty(filterName))
-                dialog.AddFilter(filterName, filterExtensions);
+                dialog.SetFilters(new Filter { Name = filterName, Extensions = filterExtensions });
             if (!string.IsNullOrEmpty(title))
                 dialog.SetTitle(title);
 
@@ -56,7 +54,7 @@ namespace UnityFileDialog
             if (!string.IsNullOrEmpty(directory))
                 dialog.SetInitialDirectory(directory);
             if (!string.IsNullOrEmpty(filterName))
-                dialog.AddFilter(filterName, filterExtensions);
+                dialog.SetFilters(new Filter { Name = filterName, Extensions = filterExtensions });
             if (!string.IsNullOrEmpty(title))
                 dialog.SetTitle(title);
 
@@ -76,18 +74,17 @@ namespace UnityFileDialog
         public static string SaveFile(string directory = null, string filename = null, string filterName = null,
             string[] filterExtensions = null, string title = null)
         {
-            return null;
-            // using var dialog = new FileDialog();
-            // if (!string.IsNullOrEmpty(filename))
-            //     dialog.SetFileName(filename);
-            // if (!string.IsNullOrEmpty(directory))
-            //     dialog.SetDirectory(directory);
-            // if (!string.IsNullOrEmpty(filterName))
-            //     dialog.AddFilter(filterName, filterExtensions);
-            // if (!string.IsNullOrEmpty(title))
-            //     dialog.SetTitle(title);
+            using var dialog = new SaveDialog();
+            if (!string.IsNullOrEmpty(filename))
+                dialog.SetFileName(filename);
+            if (!string.IsNullOrEmpty(directory))
+                dialog.SetInitialDirectory(directory);
+            if (!string.IsNullOrEmpty(filterName))
+                dialog.SetFilters(new Filter { Name = filterName, Extensions = filterExtensions });
+            if (!string.IsNullOrEmpty(title))
+                dialog.SetTitle(title);
 
-            // return dialog.SaveFile();
+            return dialog.Save();
         }
 
         /// <summary>
@@ -107,7 +104,7 @@ namespace UnityFileDialog
             if (!string.IsNullOrEmpty(directory))
                 dialog.SetInitialDirectory(directory);
             if (!string.IsNullOrEmpty(filterName))
-                dialog.AddFilter(filterName, filterExtensions);
+                dialog.SetFilters(new Filter { Name = filterName, Extensions = filterExtensions });
             if (!string.IsNullOrEmpty(title))
                 dialog.SetTitle(title);
 
@@ -131,7 +128,7 @@ namespace UnityFileDialog
             if (!string.IsNullOrEmpty(directory))
                 dialog.SetInitialDirectory(directory);
             if (!string.IsNullOrEmpty(filterName))
-                dialog.AddFilter(filterName, filterExtensions);
+                dialog.SetFilters(new Filter { Name = filterName, Extensions = filterExtensions });
             if (!string.IsNullOrEmpty(title))
                 dialog.SetTitle(title);
 

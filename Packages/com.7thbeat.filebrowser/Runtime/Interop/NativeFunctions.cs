@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Interop
+namespace UnityFileDialog.Interop
 {
     internal static class NativeFunctions
     {
@@ -16,9 +16,10 @@ namespace Interop
         [DllImport(Lib)] public static unsafe extern sbyte ufb_platform_save(void* options, RawString* outStr);
         [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_create(void** out_handle);
         [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_can_create_directories(void* handle, bool enable);
-        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_initial_directory(void* handle, byte[] value_ptr, uint value_len);
-        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_title(void* handle, byte[] value_ptr, uint value_len);
-        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_filename(void* handle, IntPtr value_ptr, uint value_len);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_initial_directory(void* handle, RawStringIn str);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_title(void* handle, RawStringIn str);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_filename(void* handle, RawStringIn str);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_save_options_set_filters(void* handle, RawFilterIn[] filters, uint filterCount);
 
         [DllImport(Lib)] public static unsafe extern void ufb_save_options_free(void* handle);
 
@@ -28,9 +29,10 @@ namespace Interop
         [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_create(void** out_handle);
         [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_directory_mode(void* handle, bool enable);
         [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_can_create_directories(void* handle, bool enable);
-        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_initial_directory(void* handle, byte[] value_ptr, uint value_len);
-        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_title(void* handle, byte[] value_ptr, uint value_len);
-        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_filename(void* handle, IntPtr value_ptr, uint value_len);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_initial_directory(void* handle, RawStringIn str);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_title(void* handle, RawStringIn str);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_filename(void* handle, RawStringIn str);
+        [DllImport(Lib)] public static unsafe extern sbyte ufb_open_options_set_filters(void* handle, RawFilterIn[] filters, uint filterCount);
         [DllImport(Lib)] public static unsafe extern void ufb_open_options_free(void* handle);
         
         public static unsafe Exception TakeLastError()

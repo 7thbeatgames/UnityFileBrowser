@@ -1,8 +1,29 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
 
-namespace Interop
+namespace UnityFileDialog.Interop
 {
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct RawStringIn
+    {
+        public uint len;
+        [MarshalAs(UnmanagedType.LPArray)]
+        public byte[] data;
+        
+        public RawStringIn(string input)
+        {
+            if (input == null)
+            {
+                data = null;
+                len = 0;
+                return;
+            }
+            data = Encoding.UTF8.GetBytes(input);
+            len = (uint)data.Length;
+        }
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct RawString
     {
