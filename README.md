@@ -57,16 +57,15 @@ var path = FileBrowser.SaveFile(
 </details>
 
 <details>
-<summary><code>FileDialog</code> example (Advanced)</summary>
+<summary><code>OpenDialog</code> example (Advanced)</summary>
 
 ```cs
-using var dialog = new FileDialog();
+using var dialog = new OpenDialog();
 dialog.SetTitle("Example dialog!");
-dialog.SetDirectory(Application.persistentDataPath);
-dialog.AddFilter("Text file", new[] { "txt" });
-dialog.AddFilter("JSON file", new[] { "json" }); // you can add multiple filters!
+dialog.SetInitialDirectory(Application.persistentDataPath);
+dialog.SetFilters(new Filter { Name = "Text file", extensions = new[] { "txt } });
 
-var path = dialog.PickFile();
+var path = dialog.Open();
 ```
 
 </details>
