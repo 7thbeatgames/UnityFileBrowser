@@ -58,14 +58,24 @@ fn create_save_dialog(save: &super::SaveOptions) -> rfd::FileDialog {
 
 impl Platform for RfdPlatformImpl {
     fn open(&self, open: &super::OpenOptions) -> crate::Result<Option<std::path::PathBuf>> {
-        Ok(create_open_dialog(open).pick_file())
+        let dialog = create_open_dialog(open);
+        Ok(if open.directory {
+            dialog.pick_folder()
+        } else {
+            dialog.pick_file()
+        })
     }
 
     fn open_multi(
         &self,
         open: &super::OpenOptions,
     ) -> crate::Result<Option<Vec<std::path::PathBuf>>> {
-        Ok(create_open_dialog(open).pick_files())
+        let dialog = create_open_dialog(open);
+        Ok(if open.directory {
+            dialog.pick_folders()
+        } else {
+            dialog.pick_files()
+        })
     }
 
     fn save(&self, save: &super::SaveOptions) -> crate::Result<Option<std::path::PathBuf>> {
